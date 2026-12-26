@@ -576,23 +576,32 @@ const supabaseClient = window.supabase.createClient(
       $(id).textContent = message;
     }
 
-    async function loadArticles() {
-      const { data, error } = await supabaseClient
-        .from('artigos')
-        .select('*')
-        .eq('publicado', true)
-        .order('criado_em', { ascending: false });
+  async function loadArticles() {
+  $('articles').innerHTML =
+    '<div class="empty">Carregando publicações...</div>';
 
-      if (error) {
-        $('articles').innerHTML =
-          '<div class="empty">Não foi possível carregar os artigos. Atualize a página e tente novamente.</div>';
-        return;
-      }
+  const { data, error } = await supabaseClient
+    .from('artigos')
+    .select('*')
+    .eq('publicado', true)
+    .order('criado_em', { ascending: false });
 
-      articles = data || [];
-      renderFilters();
-      renderArticles();
-    }
+  if (error) {
+    console.error('Erro ao carregar artigos:', error);
+
+    $('articles').innerHTML =
+      `<div class="empty">
+        Erro ao carregar artigos:<br>
+        ${escapeHTML(error.message)}
+      </div>`;
+
+    return;
+  }
+
+  articles = data || [];
+  renderFilters();
+  renderArticles();
+}
 
     function renderFilters() {
       const categories = [...new Set(
